@@ -1,0 +1,42 @@
+---
+- name: Создание пользователя деплоя и настройка sudo
+  hosts: all
+  become: yes
+
+  vars:
+    deploy_user: deploy
+    deploy_pub_key: "{{ playbook_dir }}/files/deploy_key.pub"
+
+  tasks:
+
+    - name: Создать пользователя deploy
+      user:
+        name: "{{ deploy_user }}"
+        groups: sudo
+        shell: /bin/bash
+        state: present
+
+    - name: Создать каталог .ssh для deploy
+      file:
+        path: "/home/{{ deploy_user }}/.ssh"
+        state: directory
+        owner: "{{ deploy_user }}"
+        group: "{{ deploy_user }}"
+        mode: '0700'
+
+    - name: Добавить публичный ключ в authorized_keys
+      authorized_key:
+        user: "{{ deploy_user }}"
+        state: present
+        key: "{{ lookup('file', deploy_pub_key) }}"
+
+    - name: Создать sudoers drop-in файл
+      copy:
+        dest: "/etc/sudoers.d/{{ deploy_user }}"
+        content: "{{ deploy_user }} ALL=(ALL) NOPASSWD:ALL"
+        owner: root
+        group: root
+        mode: '0440'
+
+    - name: Проверить синтаксис sudoers
+      command: visudo -cf "/etc/sudoers.d/{{ deploy_user }}"

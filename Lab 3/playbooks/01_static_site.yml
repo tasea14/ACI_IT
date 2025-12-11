@@ -1,0 +1,68 @@
+---
+- name: Установка и настройка статического сайта через Nginx
+  hosts: all
+  become: yes
+
+  vars:
+    web_root: /var/www/mysite
+
+  tasks:
+
+    - name: Установить Nginx
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Запустить и включить nginx
+      systemd:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Создать каталог для сайта
+      file:
+        path: "{{ web_root }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: '0755'
+
+    - name: Скопировать архив сайта на сервер
+      copy:
+        src: files/site.tar.gz
+        dest: /tmp/site.tar.gz
+        owner: www-data
+        group: www-data
+        mode: '0644'
+
+    - name: Распаковать архив сайта
+      unarchive:
+        src: /tmp/site.tar.gz
+        dest: "{{ web_root }}"
+        remote_src: yes
+        owner: www-data
+        group: www-data
+      notify: Перезапустить nginx
+
+    - name: Скопировать конфиг Nginx для сайта
+      copy:
+        src: files/mysite.conf
+        dest: /etc/nginx/sites-available/mysite.conf
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Перезапустить nginx
+
+    - name: Активировать сайт
+      file:
+        src: /etc/nginx/sites-available/mysite.conf
+        dest: /etc/nginx/sites-enabled/mysite.conf
+        state: link
+      notify: Перезапустить nginx
+
+  handlers:
+    - name: Перезапустить nginx
+      systemd:
+        name: nginx
+        state: restarted
