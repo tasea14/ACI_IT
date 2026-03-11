@@ -1,0 +1,39 @@
+---
+- name: Deploy Docker Compose application
+  hosts: docker_hosts
+  become: yes
+
+  tasks:
+    - name: Create app directory
+      file:
+        path: /opt/wordpress
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0755'
+
+    - name: Copy docker-compose.yml to remote
+      copy:
+        src: docker-compose.yml
+        dest: /opt/wordpress/docker-compose.yml
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        mode: '0644'
+
+    - name: Start containers with docker compose
+      command: docker compose -f /opt/wordpress/docker-compose.yml up -d
+      args:
+        chdir: /opt/wordpress
+      register: compose_up
+
+    - name: Show compose output
+      debug:
+        var: compose_up.stdout
+
+    - name: Check running containers
+      command: docker ps
+      register: docker_ps
+
+    - name: Display running containers
+      debug:
+        var: docker_ps.stdout

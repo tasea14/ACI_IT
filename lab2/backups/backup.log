@@ -1,0 +1,4 @@
+2025-12-10T21:12:40 SRC=/mnt/c/Users/user/ACI_IT_labs/lab2/source DST=/mnt/c/Users/user/ACI_IT_labs/lab2/backups FILE=backup_source_20251210_211240.tar.gz SIZE=0 STATUS=0
+2026-03-09T14:18:10 SRC=source DST=backups FILE=backup_source_20260309_141809.tar.gz SIZE=1.0K STATUS=0
+2026-03-09T14:45:17 SRC=source DST=backups FILE=backup_source_20260309_144517.tar.gz SIZE=0 STATUS=0
+2026-03-09T16:39:42 SRC=source DST=backups FILE=backup_source_20260309_163942.tar.gz SIZE=0 STATUS=0

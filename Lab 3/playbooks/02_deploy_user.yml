@@ -40,3 +40,16 @@
 
     - name: Проверить синтаксис sudoers
       command: visudo -cf "/etc/sudoers.d/{{ deploy_user }}"
+      register: visudo_check
+      changed_when: false
+
+    - name: Удалить sudoers файл при ошибке
+      file:
+        path: "/etc/sudoers.d/{{ deploy_user }}"
+        state: absent
+      when: visudo_check.rc != 0
+
+    - name: Ошибка при некорректном sudoers
+      fail:
+        msg: "Ошибка синтаксиса sudoers!"
+      when: visudo_check.rc != 0

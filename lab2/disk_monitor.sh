@@ -9,7 +9,7 @@ if [ -z "$PATH_TO_CHECK" ] || [ ! -d "$PATH_TO_CHECK" ]; then
     exit 2
 fi
 
-USAGE=$(df -h "$PATH_TO_CHECK" | awk 'NR==2 {print $5}' | sed 's/%//')
+USAGE=$(df -h "$PATH_TO_CHECK" | awk 'NR==2 {print $6}' | tr -d '%')
 
 echo "$(date '+%Y-%m-%d %H:%M:%S')"
 echo "Путь: $PATH_TO_CHECK"
